@@ -1,0 +1,59 @@
+# Create root project folder
+mkdir ingestion_platform
+cd ingestion_platform
+
+
+
+# Venv creation
+python -m venv venv
+venv\scripts\activate
+
+
+
+#Install dependencies
+pip install django djangorestframework django-tenants psycopg2-binary celery redis pandas openpyxl requests python-dotenv
+
+
+# Freeze the requirements
+pip freeze > requirements.txt
+
+
+
+#Folder creation
+django-admin startproject config .
+python manage.py startapp tenants
+python manage.py startapp ingestion
+type nul > config\celery.py
+type nul > ingestion\api.py
+type nul > ingestion\tasks.py
+mkdir ingestion\services && ^
+type nul > ingestion\services\detector.py && ^
+type nul > ingestion\services\parser.py && ^
+type nul > ingestion\services\normalizer.py && ^
+type nul > ingestion\services\schema_engine.py && ^
+type nul > ingestion\services\inserter.py && ^
+type nul > ingestion\services\type_inference.py && ^
+type nul > ingestion\services\__init__.py
+
+# Cretate the data base 
+CREATE DATABASE ingestion_db;   #configure a db in settings.py
+
+
+# To run it
+python manage.py makemigrations
+python manage.py migrate_schemas --shared
+python manage.py migrate
+
+# To create a tenants
+python create_tenant.py 
+
+# Run the Django server
+python manage.py runserver
+
+#start thr redis server
+# Go to cmd
+cd c:/redis
+redis-server.exe
+
+# To start the celery 
+python -m celery -A config worker -l info --pool=solo
